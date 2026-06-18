@@ -1,0 +1,6 @@
+{
+  "history_file": "~/.bash_history",
+  "index_file": "~/.bash_history.tsv",
+  "dedupe_window": 40,
+  "ignore": ["ls", "cd", "pwd", "clear", "exit"]
+}
