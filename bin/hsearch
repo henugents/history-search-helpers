@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=../lib/history.bash
+source "$here/../lib/history.bash"
+
+usage() {
+  cat <<'EOF'
+usage: hsearch add <command>
+       hsearch search <regex> [limit]
+       hsearch import [file]
+EOF
+}
+
+main() {
+  local action=${1-}
+  case "$action" in
+    add)
+      shift
+      hs_append "${1-}"
+      ;;
+    search)
+      shift
+      if [ "$#" -lt 1 ]; then
+        usage >&2
+        return 2
+      fi
+      hs_search "$1" "${2:-20}"
+      ;;
+    import)
+      shift
+      local source_file=${1:-$(hs_expand_home "$(hs_config_get history_file "$HOME/.bash_history")")}
+      if [ ! -f "$source_file" ]; then
+        printf 'missing history file: %s\n' "$source_file" >&2
+        return 1
+      fi
+      while IFS= read -r line; do
+        hs_append "$line"
+      done < "$source_file"
+      ;;
+    *)
+      usage >&2
+      return 2
+      ;;
+  esac
+}
+
+main "$@"
