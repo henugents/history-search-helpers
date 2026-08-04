@@ -1,0 +1,26 @@
+# shellcheck shell=bash
+# hsearch hook for ~/.bashrc
+# Source after adding this repo to PATH, or call bin/hsearch by path.
+
+export HISTTIMEFORMAT='%s '
+export HISTCONTROL=ignoreboth:erasedups
+
+hs_history_tick() {
+  local last
+  last=$(HISTTIMEFORMAT= history 1 | sed 's/^ *[0-9][0-9]* *//')
+  if [ -n "$last" ]; then
+    hsearch add "$last" >/dev/null 2>&1 || true
+  fi
+}
+
+case "${PROMPT_COMMAND-}" in
+  *hs_history_tick*) ;;
+  *) PROMPT_COMMAND="hs_history_tick${PROMPT_COMMAND:+; $PROMPT_COMMAND}" ;;
+esac
+
+hsearch_reverse() {
+  local query
+  read -r -e -p 'history> ' query
+  hsearch search "$query" 15
+}
+bind -x '"\C-r": hsearch_reverse' 2>/dev/null || true
